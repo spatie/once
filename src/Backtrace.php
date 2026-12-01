@@ -2,6 +2,8 @@
 
 namespace Spatie\Once;
 
+use Closure;
+
 class Backtrace
 {
     protected array $trace;
@@ -42,7 +44,20 @@ class Backtrace
     public function getHash(): string
     {
         $normalizedArguments = array_map(function ($argument) {
-            return is_object($argument) ? spl_object_hash($argument) : $argument;
+            if (is_object($argument)) {
+                return spl_object_hash($argument);
+            }
+
+            // Closures cannot be serialized, so identify the ones nested in array arguments by their object id
+            if (is_array($argument)) {
+                array_walk_recursive($argument, function (&$value) {
+                    if ($value instanceof Closure) {
+                        $value = 'closure#'.spl_object_id($value);
+                    }
+                });
+            }
+
+            return $argument;
         }, $this->getArguments());
 
         $prefix = $this->getObjectName() . $this->getFunctionName();

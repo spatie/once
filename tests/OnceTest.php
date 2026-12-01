@@ -50,6 +50,24 @@ it('will run the given callback only once per variation arguments in use', funct
     }
 });
 
+it('will run the given callback only once when an array argument contains a closure', function () {
+    $testClass = new class() {
+        public function getNumber(array $callbacks)
+        {
+            return once(function () {
+                return rand(1, 10000000);
+            });
+        }
+    };
+
+    $callbacks = [fn () => 'first', 'nested' => [fn () => 'second']];
+
+    $firstResult = $testClass->getNumber($callbacks);
+
+    expect($testClass->getNumber($callbacks))->toBe($firstResult);
+    expect($testClass->getNumber([fn () => 'other']))->not->toBe($firstResult);
+});
+
 it('will run the given callback only once for falsy result', function () {
     $testClass = new class() {
         public $counter = 0;

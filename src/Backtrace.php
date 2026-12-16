@@ -2,6 +2,9 @@
 
 namespace Spatie\Once;
 
+use Closure;
+use ReflectionReference;
+
 class Backtrace
 {
     protected array $trace;
@@ -42,6 +45,10 @@ class Backtrace
     public function getHash(): string
     {
         $normalizedArguments = array_map(function ($argument) {
+            if (is_array($argument)) {
+                return $this->normalizeArray($argument);
+            }
+
             return is_object($argument) ? spl_object_hash($argument) : $argument;
         }, $this->getArguments());
 
@@ -51,6 +58,33 @@ class Backtrace
         }
 
         return md5($prefix.serialize($normalizedArguments));
+    }
+
+    protected function normalizeArray(array $arguments, array &$references = []): array
+    {
+        $normalized = [];
+
+        foreach ($arguments as $key => $argument) {
+            $referenceId = ReflectionReference::fromArrayElement($arguments, $key)?->getId();
+
+            if ($referenceId !== null) {
+                if (isset($references[$referenceId])) {
+                    $normalized[$key] = ['reference', $references[$referenceId]];
+
+                    continue;
+                }
+
+                $references[$referenceId] = count($references);
+            }
+
+            $normalized[$key] = match (true) {
+                $argument instanceof Closure => ['closure', spl_object_id($argument)],
+                is_array($argument) => $this->normalizeArray($argument, $references),
+                default => $argument,
+            };
+        }
+
+        return ['array', $normalized];
     }
 
     protected function staticCall(): bool

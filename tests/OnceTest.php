@@ -50,6 +50,110 @@ it('will run the given callback only once per variation arguments in use', funct
     }
 });
 
+it('will run the given callback only once when an array argument contains a closure', function () {
+    $testClass = new class() {
+        public int $counter = 0;
+
+        public function getNumber(array $callbacks): int
+        {
+            return once(fn () => ++$this->counter);
+        }
+    };
+
+    $callbacks = [fn () => 'first', 'nested' => [fn () => 'second']];
+
+    expect($testClass->getNumber($callbacks))->toBe(1);
+    expect($testClass->getNumber($callbacks))->toBe(1);
+
+    $otherCallbacks = $callbacks;
+    $otherCallbacks['nested'][0] = fn () => 'second';
+
+    expect($testClass->getNumber($otherCallbacks))->toBe(2);
+    expect($testClass->getNumber($otherCallbacks))->toBe(2);
+    expect($testClass->getNumber($callbacks))->toBe(1);
+});
+
+it('memoizes recursive array arguments', function (bool $withClosure) {
+    $testClass = new class() {
+        public int $counter = 0;
+
+        public function getNumber(array $arguments): int
+        {
+            return once(fn () => ++$this->counter);
+        }
+    };
+
+    $arguments = ['number' => 42];
+    $arguments['self'] = &$arguments;
+
+    if ($withClosure) {
+        $arguments['callback'] = fn () => 42;
+    }
+
+    expect($testClass->getNumber($arguments))->toBe(1);
+    expect($testClass->getNumber($arguments))->toBe(1);
+
+    $arguments['number'] = 43;
+
+    expect($testClass->getNumber($arguments))->toBe(2);
+    expect($testClass->getNumber($arguments))->toBe(2);
+    expect($arguments['self']['number'])->toBe(43);
+})->with([false, true]);
+
+it('preserves referenced callbacks in array arguments', function () {
+    $testClass = new class() {
+        public int $counter = 0;
+
+        public function getNumber(array $arguments): int
+        {
+            return once(function () use ($arguments): int {
+                $this->counter++;
+
+                return $arguments['nested']['callback']();
+            });
+        }
+    };
+
+    $callback = fn () => 42;
+    $originalCallback = $callback;
+    $nested = ['callback' => &$callback];
+    $arguments = ['nested' => &$nested];
+
+    expect($testClass->getNumber($arguments))->toBe(42);
+    expect($testClass->getNumber($arguments))->toBe(42);
+    expect($testClass->counter)->toBe(1);
+    expect($callback)->toBe($originalCallback);
+    expect($arguments['nested']['callback'])->toBe($originalCallback);
+
+    $callback = fn () => 43;
+
+    expect($testClass->getNumber($arguments))->toBe(43);
+    expect($testClass->getNumber($arguments))->toBe(43);
+    expect($testClass->counter)->toBe(2);
+});
+
+it('distinguishes nested closures from literal argument values', function () {
+    $testClass = new class() {
+        public int $counter = 0;
+
+        public function getNumber(array $arguments): int
+        {
+            return once(fn () => ++$this->counter);
+        }
+    };
+
+    $callback = fn () => 42;
+    $literal = 'closure#'.spl_object_id($callback);
+    $marker = ['closure', spl_object_id($callback)];
+
+    expect($testClass->getNumber([$callback]))->toBe(1);
+    expect($testClass->getNumber([$literal]))->toBe(2);
+    expect($testClass->getNumber([$marker]))->toBe(3);
+    expect($testClass->getNumber([$callback]))->toBe(1);
+    expect($testClass->getNumber([$literal]))->toBe(2);
+    expect($testClass->getNumber([$marker]))->toBe(3);
+});
+
 it('will run the given callback only once for falsy result', function () {
     $testClass = new class() {
         public $counter = 0;

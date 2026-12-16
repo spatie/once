@@ -2,6 +2,21 @@
 
 All notable changes to `once` will be documented in this file
 
+## 3.1.4 - 2026-12-16
+
+### What's changed
+
+- Fix memoization when array arguments contain closures, including nested and recursive arrays, by @mokshupadhyay in https://github.com/spatie/once/pull/119.
+- Preserve caller-owned array references and callbacks while computing cache keys.
+- Keep nested closures distinct from literal strings and arrays in cache keys.
+- Add regression coverage for recursive arrays, referenced callbacks, and cache-key collisions. Make closure-identity assertions deterministic.
+
+### Compatibility
+
+PHP 8.2 or newer remains supported. This patch contains #119 and its follow-up fixes, plus docs, changelog, and CI changes since 3.1.3. No other runtime changes are included.
+
+**Full changelog**: https://github.com/spatie/once/compare/3.1.3...3.1.4
+
 ## 3.1.3 - 2026-10-19
 
 ### Regression coverage
@@ -22,15 +37,15 @@ This patch release contains test and tooling changes; production memoization beh
 
 ### What's Changed
 
-* Bump dependabot/fetch-metadata from 1.6.0 to 2.1.0 by @dependabot[bot] in https://github.com/spatie/once/pull/97
-* Bump dependabot/fetch-metadata from 2.1.0 to 2.2.0 by @dependabot[bot] in https://github.com/spatie/once/pull/102
-* Bump dependabot/fetch-metadata from 2.2.0 to 2.3.0 by @dependabot[bot] in https://github.com/spatie/once/pull/103
-* Bump dependabot/fetch-metadata from 2.3.0 to 2.4.0 by @dependabot[bot] in https://github.com/spatie/once/pull/104
+* Bump dependabot/fetch-metadata from 1.6.0 to 2.1.0 by @dependabot\[bot\] in https://github.com/spatie/once/pull/97
+* Bump dependabot/fetch-metadata from 2.1.0 to 2.2.0 by @dependabot\[bot\] in https://github.com/spatie/once/pull/102
+* Bump dependabot/fetch-metadata from 2.2.0 to 2.3.0 by @dependabot\[bot\] in https://github.com/spatie/once/pull/103
+* Bump dependabot/fetch-metadata from 2.3.0 to 2.4.0 by @dependabot\[bot\] in https://github.com/spatie/once/pull/104
 * Update issue template by @AlexVanderbist in https://github.com/spatie/once/pull/107
-* Bump stefanzweifel/git-auto-commit-action from 4 to 7 by @dependabot[bot] in https://github.com/spatie/once/pull/108
-* Bump actions/checkout from 4 to 5 by @dependabot[bot] in https://github.com/spatie/once/pull/106
+* Bump stefanzweifel/git-auto-commit-action from 4 to 7 by @dependabot\[bot\] in https://github.com/spatie/once/pull/108
+* Bump actions/checkout from 4 to 5 by @dependabot\[bot\] in https://github.com/spatie/once/pull/106
 * Added Symfony 8 support to all symfony/* packages. by @thecaliskan in https://github.com/spatie/once/pull/110
-* Bump actions/checkout from 5 to 6 by @dependabot[bot] in https://github.com/spatie/once/pull/111
+* Bump actions/checkout from 5 to 6 by @dependabot\[bot\] in https://github.com/spatie/once/pull/111
 
 ### New Contributors
 

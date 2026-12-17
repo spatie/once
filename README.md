@@ -147,7 +147,7 @@ The first thing it does is calling [`debug_backtrace`](http://php.net/manual/en/
 ```php
 $trace = debug_backtrace(
     DEBUG_BACKTRACE_PROVIDE_OBJECT, 2
-)[1];
+);
 
 $backtrace = new Backtrace($trace);
 

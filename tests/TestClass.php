@@ -17,4 +17,11 @@ class TestClass
             return $this->randomNumber;
         });
     }
+
+    public static function getCalledClassName()
+    {
+        return once(function () {
+            return static::class;
+        });
+    }
 }

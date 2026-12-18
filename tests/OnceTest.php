@@ -409,6 +409,14 @@ it('will work with two static functions with the same name', function () {
     expect($bClass::getName())->toBe('B');
 });
 
+it('will run callback once per class when a static method is called on a subclass', function () {
+    $subclass = get_class(new class() extends TestClass {});
+
+    expect(TestClass::getCalledClassName())->toBe(TestClass::class);
+    expect($subclass::getCalledClassName())->toBe($subclass);
+    expect(TestClass::getCalledClassName())->toBe(TestClass::class);
+});
+
 it('can count the items in the cache', function() {
     expect($this->cache->count())->toBe(0);
 

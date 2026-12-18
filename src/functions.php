@@ -25,6 +25,12 @@ function once(callable $callback): mixed
 
     $hash = $backtrace->getHash();
 
+    // For a static call the backtrace names the class that declares the method, so a
+    // subclass would share its parent's cached value. The closure knows the called class.
+    if (is_string($object) && $callback instanceof Closure) {
+        $hash .= (new ReflectionFunction($callback))->getClosureCalledClass()?->getName();
+    }
+
     $cache = Cache::getInstance();
 
     if (is_string($object)) {
